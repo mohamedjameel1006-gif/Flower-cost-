@@ -127,7 +127,7 @@ let tab=0;
 let dbUrl="";try{dbUrl=localStorage.getItem("trz-flower-cost-db")||""}catch(e){}
 const inv=location.hash.match(/db=([^&]+)/);
 if(inv){dbUrl=decodeURIComponent(inv[1]);try{localStorage.setItem("trz-flower-cost-db",dbUrl)}catch(e){}history.replaceState(null,"",location.pathname+location.search)}
-let fbRef=null,applyingRemote=false,saveTimer=null,lastSent="";
+let fbRef=null,applyingRemote=false,saveTimer=null,lastSent="",lastEdit=0,pendingRemote=null,pendingTimer=null;
 const setStatus=t=>{const e=document.getElementById("saved");if(e)e.textContent=t};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
  if(fbRef&&!applyingRemote){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{lastSent=JSON.stringify(S);fbRef.set({...S,updatedAt:Date.now()}).then(()=>setStatus("Live - all phones in sync")).catch(()=>setStatus("Live sync error - kept on this phone"))},600)}};
@@ -144,6 +144,7 @@ async function startSync(){
    if(!v){lastSent=JSON.stringify(S);fbRef.set({...S,updatedAt:Date.now()});setStatus("Live - all phones in sync");return}
    const {updatedAt,...remote}=v;
    if(JSON.stringify(remote)===lastSent||JSON.stringify(remote)===JSON.stringify(S)){setStatus("Live - all phones in sync");return}
+   if(document.activeElement&&document.activeElement.tagName==="INPUT"&&Date.now()-lastEdit<5000){pendingRemote=remote;clearTimeout(pendingTimer);pendingTimer=setTimeout(()=>{if(pendingRemote){const r=pendingRemote;pendingRemote=null;applyingRemote=true;S=Object.assign(clone(DEFAULTS),r);ensureItems();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render();applyingRemote=false;setStatus("Live - all phones in sync")}},5000-(Date.now()-lastEdit));return}
    applyingRemote=true;S=Object.assign(clone(DEFAULTS),remote);ensureItems();
    try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
    const kr=document.getElementById("kdrate");if(kr)kr.value=S.kdrate;
@@ -206,7 +207,7 @@ function renderForm(){
       ${row("cooli","Cooli",it.cooli,"Total INR")}
       ${row("extra","Extra",it.extra,"Total INR")}
       ${row("psplit",`Share packing over (${u})`,it.psplit)}</section>`;
-    f.querySelectorAll("input").forEach(inp=>inp.oninput=()=>{
+    f.querySelectorAll("input").forEach(inp=>inp.oninput=()=>{lastEdit=Date.now();
       if(inp.id.startsWith("q_")){const k=inp.id.slice(2);it.q[k]=n(inp.value);
         document.getElementById("x_"+k).textContent="₹"+f2(n(inp.value)*n(S.rates[k]));
         inp.closest(".row").classList.toggle("zero",!n(inp.value));}
@@ -218,10 +219,10 @@ function renderForm(){
       ${row("frate","Freight rate per KG",q.frate)}${row("fwt","Freight weight",q.fwt,"KG")}
       ${row("labour","Labour",q.labour)}${row("other","Other (TC, ice)",q.other)}
       ${row("kwt","Kuwait expense",q.kwt)}${row("factor","INR → KD factor",q.factor,"Multiply INR by this")}</section>`;
-    f.querySelectorAll("input").forEach(inp=>inp.oninput=()=>{q[inp.id]=inp.value;save();renderResult()});
+    f.querySelectorAll("input").forEach(inp=>inp.oninput=()=>{lastEdit=Date.now();q[inp.id]=inp.value;save();renderResult()});
   }else{
     f.innerHTML=`<section><h2>Packing rates (INR each)</h2>${PACK.map(([k,l])=>row("r_"+k,l,S.rates[k])).join("")}</section>`;
-    f.querySelectorAll("input").forEach(inp=>inp.oninput=()=>{S.rates[inp.id.slice(2)]=inp.value;save()});
+    f.querySelectorAll("input").forEach(inp=>inp.oninput=()=>{lastEdit=Date.now();S.rates[inp.id.slice(2)]=inp.value;save()});
   }
 }
 function render(){renderTabs();renderResult();renderForm();resetUI(false)}
@@ -236,7 +237,7 @@ function resetUI(ask){
     save();render();};
 }
 const kr=document.getElementById("kdrate");kr.value=S.kdrate;
-kr.oninput=()=>{S.kdrate=kr.value;save();renderResult()};
+kr.oninput=()=>{lastEdit=Date.now();S.kdrate=kr.value;save();renderResult()};
 render();startSync();
 const dlg=document.getElementById("livedlg");
 document.getElementById("livebtn").onclick=()=>{document.getElementById("dbin").value=dbUrl;dlg.showModal()};
