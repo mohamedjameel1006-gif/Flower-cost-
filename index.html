@@ -101,6 +101,8 @@ const DEFAULTS={
     P("Sev+Rose CT","MLM",{flower:310,per:7,kg:17,fr:210,kw:65,fsplit:100,cooli:300,extra:50,psplit:310,sale:10,q:{carton:1,gel:10,bag:10,paper:6,tape:1,thread:12}}),
   ],
   quick:[
+    {name:"Quick Mullai",per:"box",rate:180,wt:2.1,frate:98,fwt:0.7,labour:140,other:40,kwt:30,factor:0.00373},
+    {name:"Quick Malli",per:"box",rate:180,wt:2.1,frate:98,fwt:0.7,labour:140,other:40,kwt:30,factor:0.00373},
     {name:"Quick Sevanthi TC",per:"bag",rate:80,wt:0.65,frate:98,fwt:1.3,labour:40,other:60,kwt:30,factor:0.00373},
     {name:"Quick Sevanthi CT",per:"bag",rate:80,wt:0.65,frate:98,fwt:1.3,labour:40,other:60,kwt:30,factor:0.00373},
   ],
@@ -118,9 +120,10 @@ function ensureItems(){
   if(i>=0){const a=clone(S.items[i]);a.name=n1;const b=clone(S.items[i]);b.name=n2;S.items.splice(i,1,a,b)}
  }
  const j=S.items.findIndex(x=>x.name.startsWith("Sev+Rose"));if(j>=0){S.items[j].name="Sev+Rose TC";S.items=S.items.slice(0,j+1);const ct=clone(DEFAULTS.items[5]);ct.flower=S.items[j].flower;S.items.push(ct)}
- S.quick=S.quick.filter(q=>q.name!=="Quick Mullai");
  const q=S.quick.find(x=>x.name==="Quick Sevanthi");if(q)q.name="Quick Sevanthi TC";
- if(!S.quick.find(x=>x.name==="Quick Sevanthi CT"))S.quick.push(clone(DEFAULTS.quick[1]));
+ if(!S.quick.find(x=>x.name==="Quick Mullai"))S.quick.unshift(clone(DEFAULTS.quick[0]));
+ if(!S.quick.find(x=>x.name==="Quick Malli"))S.quick.splice(1,0,clone(DEFAULTS.quick[1]));
+ if(!S.quick.find(x=>x.name==="Quick Sevanthi CT"))S.quick.push(clone(DEFAULTS.quick[3]));
 }
 ensureItems();
 
