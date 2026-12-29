@@ -124,7 +124,7 @@ function ensureItems(){
  const ct=S.items.find(x=>x.name==="Sev+Rose CT");if(ct&&Number(ct.flower)===310)ct.flower=320;
  const q=S.quick.find(x=>x.name==="Quick Sevanthi");if(q)q.name="Quick Sevanthi TC";
  S.quick=DEFAULTS.quick.map(d=>S.quick.find(x=>x.name===d.name)||clone(d));
- S.quick=S.quick.map((q,i)=>{if(q.muzam===undefined){const d=clone(DEFAULTS.quick[i]);if(q.rate&&Number(q.rate)>300)d.rate=q.rate;return d}if(!q.cur)q.cur="INR";return q});
+ S.quick=S.quick.map((q,i)=>{if(q.muzam===undefined){const d=clone(DEFAULTS.quick[i]);if(q.rate&&Number(q.rate)>300)d.rate=q.rate;return d}if(!q.cur)q.cur="INR";if(q.kwt===undefined||Number(q.kwt)>2)q.kwt=0.1;return q});
 }
 ensureItems();
 
