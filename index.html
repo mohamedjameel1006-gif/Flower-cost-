@@ -149,6 +149,7 @@ async function startSync(){
    if(!v){lastSent=JSON.stringify(S);fbRef.set({...S,updatedAt:Date.now()});setStatus("Live - all phones in sync");return}
    const {updatedAt,...remote}=v;
    if(JSON.stringify(remote)===lastSent||JSON.stringify(remote)===JSON.stringify(S)){setStatus("Live - all phones in sync");return}
+   if(document.activeElement&&document.activeElement.tagName==="INPUT")return;
    applyingRemote=true;S=Object.assign(clone(DEFAULTS),remote);ensureItems();
    try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
    const kr=document.getElementById("kdrate");if(kr)kr.value=S.kdrate;
@@ -190,7 +191,7 @@ function renderResult(){
   }else if(tab<nQ){const q=S.quick[tab],c=calcQ(q);
     r.hidden=false;
     r.innerHTML=`<div><div class="lbl">Final cost · per ${q.per}</div><div class="kd">${f3(c.kd)}<small>KD</small></div></div><div class="inr">₹${f2(c.inr)}</div>
-    <div class="break"><div>Per ${q.sale>1?"muzam":"kg"}<b>₹${f2(c.perMuzam)}</b></div><div>Flower / ${q.sale>1?"muzam":"kg"}<b>₹${f2(div(n(q.rate),n(q.muzam)))}</b></div><div>Freight+packing<b>₹${f2(n(q.freight)+n(q.pack))}</b></div></div>`;
+    <div class="break"><div>Per ${q.sale>1?"muzam":"kg"}<b>₹${f2(c.perMuzam)}</b></div><div>Flower / ${q.sale>1?"muzam":"kg"}<b>₹${f2(div(n(q.rate),n(q.muzam)))}</b></div><div>Freight+packing<b>₹${f2(div(n(q.freight),n(q.muzam))+n(q.pack))}</b></div></div>`;
   }else r.hidden=true;
 }
 const row=(id,label,val,sub)=>`<div class="row"><label for="${id}">${label}${sub?`<span>${sub}</span>`:""}</label><input id="${id}" type="number" inputmode="decimal" step="any" value="${val}"></div>`;
