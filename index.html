@@ -72,11 +72,20 @@ input{width:96px;font:500 1rem var(--num);text-align:right;padding:7px 8px;borde
   <div class="result" id="result"></div>
   <div id="form" style="display:flex;flex-direction:column;gap:14px"></div>
   <div class="foot">
-    <span id="saved">Your numbers are kept on this phone.</span>
+    <span id="saved">Your numbers are kept on this phone.</span><button class="btn" id="livebtn">Live sync</button>
     <span id="resetbox"></span>
   </div>
 </div>
 
+<dialog id="livedlg" style="border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--fg);max-width:92vw;width:420px">
+<h3 style="margin:0 0 8px">Live sync</h3>
+<p style="font-size:.85rem;color:var(--muted)">Use the same Firebase database link as Stock Book. Numbers will update on all connected phones.</p>
+<input id="dbin" style="width:100%;text-align:left" placeholder="https://xxxx-default-rtdb.europe-west1.firebasedatabase.app">
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+<button class="btn" id="dbconnect">Connect</button>
+<button class="btn" id="dbshare">Copy staff link</button>
+<button class="btn" id="dboff">This phone only</button>
+<button class="btn" id="dbclose">Close</button></div></dialog>
 <script>
 const PACK=[["tc","TC 65 LIT",310],["carton","CARTON",130],["gel","GEL ICE",10],["cake","CAKE BOX",7],["bag","CARRY BAG",3],
   ["bags","CARRY BAG (SMALL)",2],["tissue","TISSUE 10 PCS",1.5],["paper","PAPER 10 PCS",4.5],["tape","TAPE",15],["ftape","FLOWER TAPE",10],["thread","THREAD",7.5]];
@@ -102,7 +111,33 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 let S=clone(DEFAULTS);
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.items)S=Object.assign(clone(DEFAULTS),s)}catch(e){}
 let tab=0;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let dbUrl="";try{dbUrl=localStorage.getItem("trz-flower-cost-db")||""}catch(e){}
+const inv=location.hash.match(/db=([^&]+)/);
+if(inv){dbUrl=decodeURIComponent(inv[1]);try{localStorage.setItem("trz-flower-cost-db",dbUrl)}catch(e){}history.replaceState(null,"",location.pathname+location.search)}
+let fbRef=null,applyingRemote=false,saveTimer=null,lastSent="";
+const setStatus=t=>{const e=document.getElementById("saved");if(e)e.textContent=t};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ if(fbRef&&!applyingRemote){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{lastSent=JSON.stringify(S);fbRef.set({...S,updatedAt:Date.now()}).then(()=>setStatus("Live - all phones in sync")).catch(()=>setStatus("Live sync error - kept on this phone"))},600)}};
+async function startSync(){
+ if(!dbUrl){setStatus("Your numbers are kept on this phone.");return}
+ setStatus("Connecting live sync...");
+ try{
+  const FB="https://www.gstatic.com/firebasejs/10.12.2/";
+  for(const f of ["firebase-app-compat.js","firebase-database-compat.js"]){await new Promise((res,rej)=>{const sc=document.createElement("script");sc.src=FB+f;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
+  firebase.initializeApp({databaseURL:dbUrl});
+  fbRef=firebase.database().ref("flowerCost/state");
+  fbRef.on("value",snap=>{
+   const v=snap.val();
+   if(!v){lastSent=JSON.stringify(S);fbRef.set({...S,updatedAt:Date.now()});setStatus("Live - all phones in sync");return}
+   const {updatedAt,...remote}=v;
+   if(JSON.stringify(remote)===lastSent||JSON.stringify(remote)===JSON.stringify(S)){setStatus("Live - all phones in sync");return}
+   applyingRemote=true;S=Object.assign(clone(DEFAULTS),remote);
+   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+   const kr=document.getElementById("kdrate");if(kr)kr.value=S.kdrate;
+   render();applyingRemote=false;setStatus("Live - all phones in sync");
+  },()=>setStatus("Live sync error - kept on this phone"));
+ }catch(e){setStatus("Live sync error - kept on this phone")}
+}
 const n=v=>{const x=parseFloat(v);return isFinite(x)?x:0};
 const div=(a,b)=>b?a/b:0;
 const f2=v=>v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -189,7 +224,17 @@ function resetUI(ask){
 }
 const kr=document.getElementById("kdrate");kr.value=S.kdrate;
 kr.oninput=()=>{S.kdrate=kr.value;save();renderResult()};
-render();
+render();startSync();
+const dlg=document.getElementById("livedlg");
+document.getElementById("livebtn").onclick=()=>{document.getElementById("dbin").value=dbUrl;dlg.showModal()};
+document.getElementById("dbclose").onclick=()=>dlg.close();
+document.getElementById("dbconnect").onclick=()=>{const u=document.getElementById("dbin").value.trim().replace(/\/$/,"");
+ if(!/^https:\/\/[^\/\s]+\.(firebaseio\.com|firebasedatabase\.app)$/.test(u)){alert("That doesn't look like a Firebase database URL");return}
+ try{localStorage.setItem("trz-flower-cost-db",u)}catch(e){}location.reload()};
+document.getElementById("dboff").onclick=()=>{try{localStorage.removeItem("trz-flower-cost-db")}catch(e){}location.reload()};
+document.getElementById("dbshare").onclick=async()=>{if(!dbUrl){alert("Connect first");return}
+ const link=location.origin+location.pathname+"#db="+encodeURIComponent(dbUrl);
+ try{await navigator.clipboard.writeText(link);alert("Staff link copied")}catch(e){prompt("Copy staff link",link)}};
 </script>
 
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>
