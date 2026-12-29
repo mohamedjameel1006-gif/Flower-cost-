@@ -253,5 +253,5 @@ document.getElementById("dbshare").onclick=async()=>{if(!dbUrl){alert("Connect f
  try{await navigator.clipboard.writeText(link);alert("Staff link copied")}catch(e){prompt("Copy staff link",link)}};
 </script>
 
-<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>
+<script>if("caches" in window){caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)))}if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister()))}</script>
 </body></html>
