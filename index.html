@@ -97,12 +97,7 @@ const DEFAULTS={
     P("Malli Box 2","MLM",{flower:1200,per:20,kg:21,fr:210,kw:65,fsplit:310,cooli:1950,extra:50,psplit:310,sale:10,q:{tc:1,gel:18,cake:31,tissue:31,paper:12,tape:1,ftape:1,thread:30}}),
     P("Mullai Box 1","MLM",{flower:450,per:28,kg:19,fr:210,kw:65,fsplit:310,cooli:2250,extra:50,psplit:310,sale:10,q:{tc:1,gel:18,cake:31,tissue:31,paper:12,tape:1,ftape:1,thread:30}}),
     P("Mullai Box 2","MLM",{flower:450,per:28,kg:19,fr:210,kw:65,fsplit:310,cooli:2250,extra:50,psplit:310,sale:10,q:{tc:1,gel:18,cake:31,tissue:31,paper:12,tape:1,ftape:1,thread:30}}),
-    P("Sev+Rose TC 1","MLM",{flower:310,per:7,kg:21,fr:210,kw:65,fsplit:120,cooli:540,extra:50,psplit:310,sale:10,q:{tc:1,gel:18,bag:12,paper:6,tape:1,thread:18}}),
-    P("Sev+Rose TC 2","MLM",{flower:310,per:7,kg:21,fr:210,kw:65,fsplit:120,cooli:540,extra:50,psplit:310,sale:10,q:{tc:1,gel:18,bag:12,paper:6,tape:1,thread:18}}),
-    P("Sev+Rose Carton 1","MLM",{flower:320,per:7,kg:17,fr:210,kw:65,fsplit:100,cooli:300,extra:50,psplit:310,sale:10,q:{carton:1,gel:10,bag:10,paper:6,tape:1,thread:12}}),
-    P("Sev+Rose Carton 2","MLM",{flower:320,per:7,kg:17,fr:210,kw:65,fsplit:100,cooli:300,extra:50,psplit:310,sale:10,q:{carton:1,gel:10,bag:10,paper:6,tape:1,thread:12}}),
-    P("Loose TC","KG",{flower:260,per:1,kg:24,fr:210,kw:65,fsplit:16,cooli:0,extra:50,psplit:310,sale:1,q:{tc:1,gel:18,bags:16,paper:6,tape:1,thread:18}}),
-    P("Loose Carton","KG",{flower:280,per:1,kg:13.5,fr:210,kw:65,fsplit:9,cooli:0,extra:50,psplit:310,sale:1,q:{carton:1,gel:10,bags:9,paper:6,tape:1,thread:12}}),
+    P("Sev+Rose","MLM",{flower:310,per:7,kg:21,fr:210,kw:65,fsplit:120,cooli:540,extra:50,psplit:310,sale:10,q:{tc:1,gel:18,bag:12,paper:6,tape:1,thread:18}}),
   ],
   quick:[
     {name:"Quick Mullai",per:"box",rate:180,wt:2.1,frate:98,fwt:0.7,labour:140,other:40,kwt:30,factor:0.00373},
@@ -116,13 +111,15 @@ let S=clone(DEFAULTS);
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.items)S=Object.assign(clone(DEFAULTS),s)}catch(e){}
 
 function ensureItems(){
- const pairs=[["Malli Box","Malli Box 1","Malli Box 2"],["Mullai Box","Mullai Box 1","Mullai Box 2"],["Sev+Rose TC","Sev+Rose TC 1","Sev+Rose TC 2"],["Sev+Rose Carton","Sev+Rose Carton 1","Sev+Rose Carton 2"]];
+ const pairs=[["Malli Box","Malli Box 1","Malli Box 2"],["Mullai Box","Mullai Box 1","Mullai Box 2"]];
  for(const [old,n1,n2] of pairs){
   const i=S.items.findIndex(x=>x.name===old);
   if(i>=0){const a=clone(S.items[i]);a.name=n1;const b=clone(S.items[i]);b.name=n2;S.items.splice(i,1,a,b)}
  }
+ const j=S.items.findIndex(x=>x.name.startsWith("Sev+Rose"));if(j>=0){S.items[j].name="Sev+Rose";S.items=S.items.slice(0,j+1)}
 }
 ensureItems();
+{const i=S.items.findIndex(x=>x.name.startsWith("Sev+Rose"));if(i>=0){S.items[i].name="Sev+Rose";S.items=S.items.slice(0,i+1)}}
 let tab=0;
 let dbUrl="";try{dbUrl=localStorage.getItem("trz-flower-cost-db")||""}catch(e){}
 const inv=location.hash.match(/db=([^&]+)/);
