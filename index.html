@@ -227,8 +227,6 @@ function renderForm(){
       ${row("pack","Packing + cooli / "+(q.sale>1?"muzam":"KG"),conv(q.pack),unit)}
       ${row("sale",q.sale>1?"Muzam in box":"KG",q.sale)}
       ${row("kwt","Kuwait expense",q.kwt??0.1,"KWD · auto ₹"+f2(n(q.kwt??0.1)*n(S.kdrate)))}</section>`;
-    document.getElementById("curINR").onclick=()=>{q.cur="INR";save();render()};
-    document.getElementById("curKWD").onclick=()=>{q.cur="KWD";save();render()};
     f.querySelectorAll("input").forEach(inp=>inp.oninput=()=>{lastEdit=Date.now();
       q[inp.id]=(isK&&["rate","freight","pack"].includes(inp.id))?n(inp.value)*n(S.kdrate):inp.value;save();renderResult()});
   }else{
