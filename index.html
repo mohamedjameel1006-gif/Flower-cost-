@@ -228,7 +228,9 @@ render();startSync();
 const dlg=document.getElementById("livedlg");
 document.getElementById("livebtn").onclick=()=>{document.getElementById("dbin").value=dbUrl;dlg.showModal()};
 document.getElementById("dbclose").onclick=()=>dlg.close();
-document.getElementById("dbconnect").onclick=()=>{const u=document.getElementById("dbin").value.trim().replace(/\/$/,"");
+document.getElementById("dbconnect").onclick=()=>{let u=document.getElementById("dbin").value.trim();
+ const m=u.match(/db=([^&\s]+)/);if(m)u=decodeURIComponent(m[1]);
+ const f=u.match(/https:\/\/[^\/\s]+\.(?:firebaseio\.com|firebasedatabase\.app)/);if(f)u=f[0];
  if(!/^https:\/\/[^\/\s]+\.(firebaseio\.com|firebasedatabase\.app)$/.test(u)){alert("That doesn't look like a Firebase database URL");return}
  try{localStorage.setItem("trz-flower-cost-db",u)}catch(e){}location.reload()};
 document.getElementById("dboff").onclick=()=>{try{localStorage.removeItem("trz-flower-cost-db")}catch(e){}location.reload()};
