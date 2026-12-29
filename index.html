@@ -101,10 +101,10 @@ const DEFAULTS={
     P("Sev+Rose CT","MLM",{flower:320,per:7,kg:17,fr:210,kw:65,fsplit:100,cooli:300,extra:50,psplit:310,sale:10,q:{carton:1,gel:10,bag:10,paper:6,tape:1,thread:12}}),
   ],
   quick:[
-    {name:"Quick Malli",per:"10 muzam box",rate:1200,muzam:25,freight:18.63,pack:9.86,sale:10,cur:"INR",kwt:30},
-    {name:"Quick Mullai",per:"10 muzam box",rate:450,muzam:29,freight:16.85,pack:10.83,sale:10,cur:"INR",kwt:30},
-    {name:"Quick Sevanthi TC",per:"kg",rate:260,muzam:1,freight:412.5,pack:2.42,sale:1,cur:"INR",kwt:30},
-    {name:"Quick Sevanthi CT",per:"kg",rate:280,muzam:1,freight:412.5,pack:1.39,sale:1,cur:"INR",kwt:30},
+    {name:"Quick Malli",per:"10 muzam box",rate:1200,muzam:25,freight:18.63,pack:9.86,sale:10,cur:"INR",kwt:0.1},
+    {name:"Quick Mullai",per:"10 muzam box",rate:450,muzam:29,freight:16.85,pack:10.83,sale:10,cur:"INR",kwt:0.1},
+    {name:"Quick Sevanthi TC",per:"kg",rate:260,muzam:1,freight:412.5,pack:2.42,sale:1,cur:"INR",kwt:0.1},
+    {name:"Quick Sevanthi CT",per:"kg",rate:280,muzam:1,freight:412.5,pack:1.39,sale:1,cur:"INR",kwt:0.1},
   ],
   rates:Object.fromEntries(PACK.map(p=>[p[0],p[2]]))
 };
@@ -171,7 +171,7 @@ function calc(it){
   const unit=fl+fr+pk, inr=unit*n(it.sale), kd=div(inr,n(S.kdrate));
   return {fl,fr,pk,unit,inr,kd,pack};
 }
-function calcQ(q){const perMuzam=div(n(q.rate),n(q.muzam))+n(q.freight)+n(q.pack);const inr=perMuzam*n(q.sale)+n(q.kwt);return {perMuzam,inr,kd:div(inr,n(S.kdrate))}}
+function calcQ(q){const perMuzam=div(n(q.rate),n(q.muzam))+n(q.freight)+n(q.pack);const inr=perMuzam*n(q.sale)+n(q.kwt)*n(S.kdrate);return {perMuzam,inr,kd:div(inr,n(S.kdrate))}}
 
 function renderTabs(){
   const t=document.getElementById("tabs");
@@ -219,19 +219,18 @@ function renderForm(){
       else it[inp.id]=inp.value;
       save();renderResult();});
   }else if(tab<nQ){const q=S.quick[tab];
-    const isK=q.cur==="KWD",conv=v=>isK?+(n(v)/n(S.kdrate)).toFixed(3):v,unit=isK?"KWD":"INR";
+    const isK=false,conv=v=>v,unit="INR";
     f.innerHTML=`<section><h2>${q.name}</h2>
-      <div class="row"><label>Fill amount in</label><div><button class="btn" id="curINR" ${!isK?'style="font-weight:700"':""}>INR ₹</button> <button class="btn" id="curKWD" ${isK?'style="font-weight:700"':""}>KWD</button></div></div>
       ${row("rate","Flower rate per KG",conv(q.rate),unit+(isK?" · auto ₹"+f2(n(q.rate)):""))}
       ${row("muzam",q.sale>1?"Muzam per KG":"KG",q.muzam,q.sale>1?"1 KG la evlo muzam kattalam":"Keep 1")}
       ${row("freight","Freight + Kuwait / "+(q.sale>1?"muzam":"KG"),conv(q.freight),unit)}
       ${row("pack","Packing + cooli / "+(q.sale>1?"muzam":"KG"),conv(q.pack),unit)}
       ${row("sale",q.sale>1?"Muzam in box":"KG",q.sale)}
-      ${row("kwt","Kuwait expense",conv(q.kwt??30),unit)}</section>`;
+      ${row("kwt","Kuwait expense",q.kwt??0.1,"KWD · auto ₹"+f2(n(q.kwt??0.1)*n(S.kdrate)))}</section>`;
     document.getElementById("curINR").onclick=()=>{q.cur="INR";save();render()};
     document.getElementById("curKWD").onclick=()=>{q.cur="KWD";save();render()};
     f.querySelectorAll("input").forEach(inp=>inp.oninput=()=>{lastEdit=Date.now();
-      q[inp.id]=(isK&&["rate","freight","pack","kwt"].includes(inp.id))?n(inp.value)*n(S.kdrate):inp.value;save();renderResult()});
+      q[inp.id]=(isK&&["rate","freight","pack"].includes(inp.id))?n(inp.value)*n(S.kdrate):inp.value;save();renderResult()});
   }else{
     f.innerHTML=`<section><h2>Packing rates (INR each)</h2>${PACK.map(([k,l])=>row("r_"+k,l,S.rates[k])).join("")}</section>`;
     f.querySelectorAll("input").forEach(inp=>inp.oninput=()=>{lastEdit=Date.now();S.rates[inp.id.slice(2)]=inp.value;save();renderResult()});
