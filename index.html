@@ -161,7 +161,7 @@ const n=v=>{const x=parseFloat(v);return isFinite(x)?x:0};
 const div=(a,b)=>b?a/b:0;
 const f2=v=>v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 const f3=v=>v.toFixed(3);
-const TABS=[...DEFAULTS.items.map(i=>i.name),...DEFAULTS.quick.map(q=>q.name),"Packing Rates"];
+const TABS=[...DEFAULTS.quick.map(q=>q.name),...DEFAULTS.items.map(i=>i.name),"Packing Rates"];
 
 function calc(it){
   const fl=div(n(it.flower),n(it.per));
@@ -182,13 +182,13 @@ function renderTabs(){
 function renderResult(){
   const r=document.getElementById("result");
   const nI=S.items.length,nQ=S.quick.length;
-  if(tab<nI){const it=S.items[tab],c=calc(it);
+  if(tab>=nQ&&tab<nQ+nI){const it=S.items[tab-nQ],c=calc(it);
     const packLbl=it.unit==="KG"?"per KG":`box of ${n(it.sale)} MLM`;
     r.hidden=false;
     r.innerHTML=`<div><div class="lbl">Final cost · ${packLbl}</div><div class="kd">${f3(c.kd)}<small>KD</small></div></div>
     <div class="inr">₹${f2(c.inr)}</div>
     <div class="break"><div>Flower / ${it.unit}<b>₹${f2(c.fl)}</b></div><div>Freight / ${it.unit}<b>₹${f2(c.fr)}</b></div><div>Packing / ${it.unit}<b>₹${f2(c.pk)}</b></div></div>`;
-  }else if(tab<nI+nQ){const q=S.quick[tab-nI],c=calcQ(q);
+  }else if(tab<nQ){const q=S.quick[tab],c=calcQ(q);
     r.hidden=false;
     r.innerHTML=`<div><div class="lbl">Final cost · per ${q.per}</div><div class="kd">${f3(c.kd)}<small>KD</small></div></div><div class="inr">₹${f2(c.inr)}</div>`;
   }else r.hidden=true;
@@ -197,7 +197,7 @@ const row=(id,label,val,sub)=>`<div class="row"><label for="${id}">${label}${sub
 
 function renderForm(){
   const f=document.getElementById("form"),nI=S.items.length,nQ=S.quick.length;
-  if(tab<nI){const it=S.items[tab],u=it.unit;
+  if(tab>=nQ&&tab<nQ+nI){const it=S.items[tab-nQ],u=it.unit;
     f.innerHTML=`<section><h2>Flower</h2>
       ${row("flower","Flower price per pack",it.flower,"INR")}
       ${row("per",`${u} per pack`,it.per,u==="KG"?"Keep 1 for KG items":"How many MLM in one purchase pack")}
@@ -218,7 +218,7 @@ function renderForm(){
         inp.closest(".row").classList.toggle("zero",!n(inp.value));}
       else it[inp.id]=inp.value;
       save();});
-  }else if(tab<nI+nQ){const q=S.quick[tab-nI];
+  }else if(tab<nQ){const q=S.quick[tab];
     f.innerHTML=`<section><h2>${q.name}</h2>
       ${row("rate","Flower rate",q.rate,"INR")}${row("wt","Weight",q.wt,"KG")}
       ${row("frate","Freight rate per KG",q.frate)}${row("fwt","Freight weight",q.fwt,"KG")}
