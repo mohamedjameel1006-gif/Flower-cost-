@@ -147,7 +147,7 @@ async function startSync(){
    applyingRemote=true;S=Object.assign(clone(DEFAULTS),remote);ensureItems();
    try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
    const kr=document.getElementById("kdrate");if(kr)kr.value=S.kdrate;
-   if(document.activeElement&&document.activeElement.tagName==="INPUT"){renderResult()}else{render()}applyingRemote=false;setStatus("Live - all phones in sync");
+   if(!(document.activeElement&&document.activeElement.tagName==="INPUT")){render()}applyingRemote=false;setStatus("Live - all phones in sync");
   },()=>setStatus("Live sync error - kept on this phone"));
  }catch(e){setStatus("Live sync error - kept on this phone")}
 }
@@ -211,14 +211,14 @@ function renderForm(){
         document.getElementById("x_"+k).textContent="₹"+f2(n(inp.value)*n(S.rates[k]));
         inp.closest(".row").classList.toggle("zero",!n(inp.value));}
       else it[inp.id]=inp.value;
-      save();renderResult();});
+      save();});
   }else if(tab<nI+nQ){const q=S.quick[tab-nI];
     f.innerHTML=`<section><h2>${q.name}</h2>
       ${row("rate","Flower rate",q.rate,"INR")}${row("wt","Weight",q.wt,"KG")}
       ${row("frate","Freight rate per KG",q.frate)}${row("fwt","Freight weight",q.fwt,"KG")}
       ${row("labour","Labour",q.labour)}${row("other","Other (TC, ice)",q.other)}
       ${row("kwt","Kuwait expense",q.kwt)}${row("factor","INR → KD factor",q.factor,"Multiply INR by this")}</section>`;
-    f.querySelectorAll("input").forEach(inp=>inp.oninput=()=>{lastEdit=Date.now();q[inp.id]=inp.value;save();renderResult()});
+    f.querySelectorAll("input").forEach(inp=>inp.oninput=()=>{lastEdit=Date.now();q[inp.id]=inp.value;save()});
   }else{
     f.innerHTML=`<section><h2>Packing rates (INR each)</h2>${PACK.map(([k,l])=>row("r_"+k,l,S.rates[k])).join("")}</section>`;
     f.querySelectorAll("input").forEach(inp=>inp.oninput=()=>{lastEdit=Date.now();S.rates[inp.id.slice(2)]=inp.value;save()});
@@ -236,7 +236,7 @@ function resetUI(ask){
     save();render();};
 }
 const kr=document.getElementById("kdrate");kr.value=S.kdrate;
-kr.oninput=()=>{lastEdit=Date.now();S.kdrate=kr.value;save();renderResult()};
+kr.oninput=()=>{lastEdit=Date.now();S.kdrate=kr.value;save()};
 render();startSync();
 const dlg=document.getElementById("livedlg");
 document.getElementById("livebtn").onclick=()=>{document.getElementById("dbin").value=dbUrl;dlg.showModal()};
