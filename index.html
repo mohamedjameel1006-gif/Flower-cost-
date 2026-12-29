@@ -144,11 +144,10 @@ async function startSync(){
    if(!v){lastSent=JSON.stringify(S);fbRef.set({...S,updatedAt:Date.now()});setStatus("Live - all phones in sync");return}
    const {updatedAt,...remote}=v;
    if(JSON.stringify(remote)===lastSent||JSON.stringify(remote)===JSON.stringify(S)){setStatus("Live - all phones in sync");return}
-   if(document.activeElement&&document.activeElement.tagName==="INPUT"&&Date.now()-lastEdit<5000){pendingRemote=remote;clearTimeout(pendingTimer);pendingTimer=setTimeout(()=>{if(pendingRemote){const r=pendingRemote;pendingRemote=null;applyingRemote=true;S=Object.assign(clone(DEFAULTS),r);ensureItems();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render();applyingRemote=false;setStatus("Live - all phones in sync")}},5000-(Date.now()-lastEdit));return}
    applyingRemote=true;S=Object.assign(clone(DEFAULTS),remote);ensureItems();
    try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
    const kr=document.getElementById("kdrate");if(kr)kr.value=S.kdrate;
-   render();applyingRemote=false;setStatus("Live - all phones in sync");
+   if(document.activeElement&&document.activeElement.tagName==="INPUT"){renderResult()}else{render()}applyingRemote=false;setStatus("Live - all phones in sync");
   },()=>setStatus("Live sync error - kept on this phone"));
  }catch(e){setStatus("Live sync error - kept on this phone")}
 }
