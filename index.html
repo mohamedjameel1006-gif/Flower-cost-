@@ -238,7 +238,7 @@ function resetUI(ask){
   box.innerHTML=`<span class="confirm">Go back to sheet numbers? <button class="btn" id="yes">Yes</button><button class="btn" id="no">No</button></span>`;
   document.getElementById("no").onclick=()=>resetUI(false);
   document.getElementById("yes").onclick=()=>{const nI=S.items.length,nQ=S.quick.length;
-    if(tab<nI)S.items[tab]=clone(DEFAULTS.items[tab]);else if(tab<nI+nQ)S.quick[tab-nI]=clone(DEFAULTS.quick[tab-nI]);else S.rates=clone(DEFAULTS.rates);
+    if(tab<nQ)S.quick[tab]=clone(DEFAULTS.quick[tab]);else if(tab<nQ+nI)S.items[tab-nQ]=clone(DEFAULTS.items[tab-nQ]);else S.rates=clone(DEFAULTS.rates);
     save();render();};
 }
 const kr=document.getElementById("kdrate");kr.value=S.kdrate;
