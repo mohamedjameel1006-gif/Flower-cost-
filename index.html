@@ -130,7 +130,7 @@ if(inv){dbUrl=decodeURIComponent(inv[1]);try{localStorage.setItem("trz-flower-co
 let fbRef=null,applyingRemote=false,saveTimer=null,lastSent="",lastEdit=0,pendingRemote=null,pendingTimer=null;
 const setStatus=t=>{const e=document.getElementById("saved");if(e)e.textContent=t};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
- if(fbRef&&!applyingRemote){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{lastSent=JSON.stringify(S);fbRef.set({...S,updatedAt:Date.now()}).then(()=>setStatus("Live - all phones in sync")).catch(()=>setStatus("Live sync error - kept on this phone"))},600)}};
+ if(fbRef&&!applyingRemote){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{lastSent=JSON.stringify(S);fbRef.set({...S,updatedAt:Date.now()}).then(()=>setStatus("Live - all phones in sync")).catch(()=>setStatus("Live sync error - kept on this phone"))},10000)}};
 async function startSync(){
  if(!dbUrl){setStatus("Your numbers are kept on this phone.");return}
  setStatus("Connecting live sync...");
